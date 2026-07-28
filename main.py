@@ -29,11 +29,45 @@ def view_transactions(cursor):
     for row in rows:
         print(row)
 
-if __name__ == "__main__":
+def show_total(cursor):
+    cursor.execute("SELECT SUM(amount) FROM transactions")
+    total = cursor.fetchone()[0]
+    total = total if total else 0
+    print(f"Current balance: ${total:.2f}")
+
+def main_menu():
     conn, cursor = connect_db()
 
-    # Test: add one transaction and view all
-    add_transaction(cursor, conn, "2026-07-26", -45.20, "Groceries", "Trader Joe's")
-    view_transactions(cursor)
+    while True:
+        print("\n--- Personal Finance Tracker ---")
+        print("1. Add transaction")
+        print("2. View all transactions")
+        print("3. Show total balance")
+        print("4. Quit")
+        choice = input("Choose an option: ")
+
+        if choice == "1":
+            date = input("Date (YYYY-MM-DD): ")
+            amount = float(input("Amount (negative for expense, positive for income): "))
+            category = input("Category: ")
+            description = input("Description: ")
+            add_transaction(cursor, conn, date, amount, category, description)
+
+        elif choice == "2":
+            view_transactions(cursor)
+
+        elif choice == "3":
+            show_total(cursor)
+
+        elif choice == "4":
+            print("Goodbye!")
+            break
+
+        else:
+            print("Invalid option, try again.")
 
     conn.close()
+
+if __name__ == "__main__":
+    main_menu()
+    
